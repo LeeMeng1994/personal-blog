@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>林墨白 · 随笔集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --bg-warm: #f5f0e8;
+      --text: #1a1814;
+      --text-secondary: #7a7267;
+      --accent: #c8773a;
+      --accent-light: #e8c9a8;
+      --border: #e0d8cc;
+      --card: #ffffff;
+      --shadow: 0 2px 20px rgba(26,24,20,0.06);
+      --radius: 4px;
+      --font-serif: 'Noto Serif SC', 'Songti SC', serif;
+      --font-sans: 'Noto Sans SC', 'PingFang SC', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--accent-light); color: var(--text); }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(250,248,245,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 48px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: 2px;
+    }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+    .nav-links a.active { font-weight: 600; }
+
+    /* ===== PAGE CONTAINER ===== */
+    .page { display: none; min-height: 100vh; padding-top: 64px; }
+    .page.active { display: block; }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, var(--accent-light) 0%, transparent 70%);
+      opacity: 0.3;
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+    .hero-quote {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 5vw, 64px);
+      font-weight: 300;
+      line-height: 1.3;
+      color: var(--text);
+      max-width: 780px;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+    .hero-quote em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.6s forwards;
+    }
+    .hero-author {
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+    .hero-author span { color: var(--text); font-weight: 600; }
+    .hero-scroll {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .hero-scroll-line {
+      width: 40px; height: 1px;
+      background: var(--text-secondary);
+      animation: expand 2s ease-in-out infinite;
+    }
+    .hero-tags { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+    .hero-tag {
+      padding: 6px 16px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    /* ===== SECTION ===== */
+    .section { padding: 80px 48px; max-width: 1200px; margin: 0 auto; }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 48px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-more {
+      font-size: 14px;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .section-more:hover { text-decoration: underline; }
+
+    /* ===== ARTICLE GRID ===== */
+    .article-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 32px;
+    }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .article-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--accent);
+      transition: height 0.3s ease;
+    }
+    .article-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-4px);
+      border-color: var(--accent-light);
+    }
+    .article-card:hover::before { height: 100%; }
+    .card-category {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .card-excerpt {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 20px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .card-date { display: flex; align-items: center; gap: 6px; }
+    .card-tag {
+      padding: 2px 10px;
+      background: var(--bg-warm);
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    .read-more {
+      font-size: 13px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .article-card:hover .read-more { opacity: 1; }
+
+    /* ===== FEATURED ===== */
+    .featured-post {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 48px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .featured-post:hover { box-shadow: var(--shadow); }
+    .featured-img {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+      background: var(--bg-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      color: var(--accent-light);
+    }
+    .featured-content {
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .featured-label {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .featured-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .featured-excerpt {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+    .featured-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== ARTICLE DETAIL ===== */
+    .article-detail { max-width: 720px; margin: 0 auto; padding: 60px 24px 120px; }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-bottom: 40px;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--accent); }
+    .article-hero { margin-bottom: 48px; }
+    .article-detail .card-category {
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .article-detail-title {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .article-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .article-body {
+      font-size: 17px;
+      line-height: 2;
+      color: var(--text);
+      padding-top: 40px;
+    }
+    .article-body p { margin-bottom: 24px; }
+    .article-body h2 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 40px 0 16px;
+    }
+    .article-body blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 16px 24px;
+      margin: 32px 0;
+      background: var(--bg-warm);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    /* ===== ABOUT ===== */
+    .about-page { max-width: 800px; margin: 0 auto; padding: 80px 24px; }
+    .about-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .about-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--bg-warm);
+      margin: 0 auto 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      border: 3px solid var(--border);
+    }
+    .about-name {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .about-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+    }
+    .about-bio {
+      font-size: 17px;
+      line-height: 2;
+      color: var(--text);
+      margin-bottom: 48px;
+    }
+    .about-bio p { margin-bottom: 20px; }
+    .about-skills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 64px;
+    }
+    .skill-item {
+      padding: 16px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .skill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+    /* ===== CONTACT ===== */
+    .contact-page { max-width: 640px; margin: 0 auto; padding: 80px 24px; }
+    .contact-title {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .contact-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .contact-form { display: flex; flex-direction: column; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-label { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+    .form-input, .form-textarea {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--text);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent);
+    }
+    .form-textarea { resize: vertical; min-height: 140px; }
+    .submit-btn {
+      padding: 16px 40px;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: all 0.2s;
+      align-self: flex-start;
+      letter-spacing: 1px;
+    }
+    .submit-btn:hover { background: var(--accent); transform: translateY(-2px); }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--bg-warm);
+    }
+    .footer-links { display: flex; justify-content: center; gap: 32px; margin-bottom: 16px; }
+    .footer-links a { color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes expand {
+      0%, 100% { width: 40px; }
+      50% { width: 80px; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .page-enter { animation: fadeIn 0.4s ease forwards; }
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { gap: 20px; }
+      .hero { padding: 60px 20px; }
+      .section { padding: 60px 20px; }
+      .article-grid { grid-template-columns: 1fr; }
+      .featured-post { grid-template-columns: 1fr; }
+      .featured-img { height: 240px; }
+      .featured-content { padding: 28px; }
+    }
+    @media (max-width: 480px) {
+      .nav-links { gap: 14px; }
+      .nav-links a { font-size: 13px; }
+      .footer-links { flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')">林墨白</a>
+  <ul class="nav-links">
+    <li><a class="active" data-page="home" onclick="showPage('home')">首页</a></li>
+    <li><a data-page="articles" onclick="showPage('articles')">随笔</a></li>
+    <li><a data-page="about" onclick="showPage('about')">关于</a></li>
+    <li><a data-page="contact" onclick="showPage('contact')">联系</a></li>
+  </ul>
+</nav>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <p class="hero-eyebrow">随笔 · 记录 · 思考</p>
+    <h1 class="hero-quote">
+      写下的每一个字，<br>都是与自己的<em>一场对话</em>
+    </h1>
+    <div class="hero-meta">
+      <p class="hero-author">作者：<span>林墨白</span> · 全栈开发者</p>
+      <div class="hero-scroll">
+        <div class="hero-scroll-line"></div>
+        向下探索
+      </div>
+    </div>
+    <div class="hero-tags">
+      <span class="hero-tag" style="animation-delay:0.7s">写作</span>
+      <span class="hero-tag" style="animation-delay:0.8s">技术</span>
+      <span class="hero-tag" style="animation-delay:0.9s">生活</span>
+      <span class="hero-tag" style="animation-delay:1.0s">读书</span>
+      <span class="hero-tag" style="animation-delay:1.1s">旅行</span>
+    </div>
+  </div>
+
+  <!-- Featured Post -->
+  <div class="section">
+    <div class="featured-post" onclick="showArticle(0)">
+      <div class="featured-img">📖</div>
+      <div class="featured-content">
+        <p class="featured-label">置顶推荐</p>
+        <h2 class="featured-title">写作是最好的自我投资</h2>
+        <p class="featured-excerpt">
+          当你把思考写下来，模糊的想法会变得清晰，碎片的思想会串联成体系。写作不仅是表达的媒介，更是深度思考的工具。每一个认真写过的人都知道，那些下笔前的困惑，往往在写的过程中找到了答案。
+        </p>
+        <p class="featured-meta">2026年3月 · 5 min read</p>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h3 class="section-title">最新文章</h3>
+      <span class="section-more" onclick="showPage('articles')">查看全部 →</span>
+    </div>
+
+    <div class="article-grid" id="home-article-grid"></div>
+  </div>
+
+  <footer>
+    <div class="footer-links">
+      <a href="#">GitHub</a>
+      <a href="#">微博</a>
+      <a href="#">RSS</a>
+    </div>
+    <p>© 2026 林墨白 · 用心写每一个字</p>
+  </footer>
+</div>
+
+<!-- ===== ARTICLES PAGE ===== -->
+<div class="page" id="page-articles">
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">全部随笔</h3>
+    </div>
+    <div class="article-grid" id="all-article-grid"></div>
+  </div>
+  <footer>
+    <p>© 2026 林墨白 · 用心写每一个字</p>
+  </footer>
+</div>
+
+<!-- ===== ARTICLE DETAIL PAGE ===== -->
+<div class="page" id="page-article-detail">
+  <div class="article-detail page-enter">
+    <div class="back-btn" onclick="showPage('articles')">← 返回列表</div>
+    <div id="article-detail-content"></div>
+  </div>
+  <footer>
+    <p>© 2026 林墨白 · 用心写每一个字</p>
+  </footer>
+</div>
+
+<!-- ===== ABOUT PAGE ===== -->
+<div class="page" id="page-about">
+  <div class="about-page page-enter">
+    <div class="about-header">
+      <div class="about-avatar">🌿</div>
+      <h1 class="about-name">林墨白</h1>
+      <p class="about-subtitle">全栈开发者 · 写作者 · 终身学习者</p>
+    </div>
+
+    <div class="about-bio">
+      <p>
+        你好，我是林墨白。一个热爱技术的开发者，也是一个喜欢把思考写下来的人。
+      </p>
+      <p>
+        白天写代码，夜里写随笔。我相信技术是工具，而文字是思想的载体。这个博客是我记录成长、分享心得的地方，内容涵盖编程技术、读书笔记、生活感悟。
+      </p>
+      <p>
+        喜欢简洁的事物，追求本质。不做作，不追逐流量，只写自己真正想写的东西。
+      </p>
+    </div>
+
+    <div class="section-header" style="margin-top:48px">
+      <h3 class="section-title">技能与兴趣</h3>
+    </div>
+    <div class="about-skills">
+      <div class="skill-item"><div class="skill-dot"></div>Vue / React 前端开发</div>
+      <div class="skill-item"><div class="skill-dot"></div>Node.js 后端服务</div>
+      <div class="skill-item"><div class="skill-dot"></div>微信小程序开发</div>
+      <div class="skill-item"><div class="skill-dot"></div>Python 自动化脚本</div>
+      <div class="skill-item"><div class="skill-dot"></div>技术写作与分享</div>
+      <div class="skill-item"><div class="skill-dot"></div>读书与纪录片</div>
+      <div class="skill-item"><div class="skill-dot"></div>户外徒步</div>
+      <div class="skill-item"><div class="skill-dot"></div>咖啡与黑胶</div>
+    </div>
+
+    <div class="section-header">
+      <h3 class="section-title">写作理念</h3>
+    </div>
+    <div class="about-bio">
+      <blockquote>
+        "写作是把网状的思考，变成线性的文字的过程。在这个过程中，你会发现自己从未想清楚的东西。"
+      </blockquote>
+      <p>
+        我相信好的文章不在于文采，而在于真诚。每篇文章都力求：观点清晰、有独立思考、对自己和读者都有价值。不写水文，不追热点，只写经过深思熟虑的内容。
+      </p>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-links">
+      <a href="#">GitHub</a>
+      <a href="#">微博</a>
+      <a href="#">RSS</a>
+    </div>
+    <p>© 2026 林墨白 · 用心写每一个字</p>
+  </footer>
+</div>
+
+<!-- ===== CONTACT PAGE ===== -->
+<div class="page" id="page-contact">
+  <div class="contact-page page-enter">
+    <h1 class="contact-title">联系我</h1>
+    <p class="contact-sub">有想法、有建议，或者只是想打个招呼，都很乐意收到你的消息。</p>
+    <form class="contact-form" onsubmit="handleContact(event)">
+      <div class="form-group">
+        <label class="form-label">称呼</label>
+        <input class="form-input" type="text" placeholder="你叫什么名字" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">邮箱</label>
+        <input class="form-input" type="email" placeholder="your@email.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">主题</label>
+        <input class="form-input" type="text" placeholder="消息主题">
+      </div>
+      <div class="form-group">
+        <label class="form-label">内容</label>
+        <textarea class="form-textarea" placeholder="想说点什么..." required></textarea>
+      </div>
+      <button type="submit" class="submit-btn">发送消息</button>
+    </form>
+  </div>
+  <footer>
+    <p>© 2026 林墨白 · 用心写每一个字</p>
+  </footer>
+</div>
+
+<script>
+// ===== 文章数据 =====
+const articles = [
+  {
+    id: 0,
+    category: '写作',
+    title: '写作是最好的自我投资',
+    excerpt: '当你把思考写下来，模糊的想法会变得清晰，碎片的思想会串联成体系。写作不仅是表达的媒介，更是深度思考的工具。',
+    date: '2026-03-15',
+    readTime: '5 min',
+    tag: '方法论',
+    content: `
+      <p>写作是最好的自我投资。这句话我听过很多遍，但真正理解它，是在开始坚持写随笔之后。</p>
+      <h2>写作是思考的镜子</h2>
+      <p>你有没有过这种感觉：脑子里想得很清楚，但一旦要写下来，就发现很多地方其实并没有想明白？</p>
+      <p>这就是写作的价值所在。写作是把网状的思考，变成线性的文字的过程。在这个过程中，你会发现自己从未想清楚的东西。</p>
+      <blockquote>「能写清楚的，才算真正想清楚了。」</blockquote>
+      <h2>不需要文采，需要真诚</h2>
+      <p>很多人觉得自己文笔不好，所以不敢写。但好的随笔不在于文采斐然，而在于思考的深度和表达的真诚。</p>
+      <p>就像我现在写下的这些文字，没有什么华丽的修辞，但每一句都是真实的思考。这就够了。</p>
+      <h2>开始写，就现在</h2>
+      <p>如果你也想开始写作，不要等"准备好"。没有人是准备好才开始写作的。写，才是准备。</p>
+      <p>哪怕每天只写100字，坚持一年也是36,500字，那已经是好几本书的体量了。</p>
+    `
+  },
+  {
+    id: 1,
+    category: '技术',
+    title: 'Vue3 响应式原理：从 Proxy 到实际应用',
+    excerpt: 'Vue3 使用 Proxy 重写了响应式系统，相比 Vue2 的 Object.defineProperty，它有着本质性的优势。本文深入解析其实现原理。',
+    date: '2026-03-08',
+    readTime: '8 min',
+    tag: 'Vue3',
+    content: `
+      <p>Vue3 的响应式系统完全重写了，使用了 JavaScript 的 Proxy 特性。理解它的原理，对于写出高效的 Vue 应用至关重要。</p>
+      <h2>为什么是 Proxy？</h2>
+      <p>Vue2 使用的 Object.defineProperty 有几个硬伤：无法检测对象属性的添加或删除、无法检测数组下标的变化、需要遍历所有属性。</p>
+      <p>Proxy 完美解决了这些问题。它是元编程，可以拦截对象的所有操作。</p>
+      <h2>核心实现</h2>
+      <p>Vue3 的响应式核心在于 get 和 set 两个 trap。当访问属性时，track 函数会记录依赖；当修改属性时，trigger 函数会触发更新。</p>
+      <blockquote>「响应式的本质是：谁依赖了这个数据，谁就应该被通知。」</blockquote>
+      <h2>实际应用中的坑</h2>
+      <p>最常见的坑是把普通对象直接赋值给 ref，以及在模板中使用解构时丢失响应式。理解原理后，这些问题都能轻松避免。</p>
+    `
+  },
+  {
+    id: 2,
+    category: '生活',
+    title: '早起的魔力：坚持半年后的变化',
+    excerpt: '从夜猫子变成早起者，这半年的变化超出预期。不只是多出了时间，更重要的是获得了掌控感。',
+    date: '2026-02-20',
+    readTime: '4 min',
+    tag: '习惯',
+    content: `
+      <p>半年前，我是个典型的夜猫子。每天晚上12点后睡，早上赖床到最后一秒，生活有种说不出的混乱感。</p>
+      <h2>为什么要早起？</h2>
+      <p>看了很多关于晨间习惯的书，核心观点都一样：早晨的时间质量最高，没有打扰，最适合做重要的事。</p>
+      <p>试了之后发现确实如此。早上5点到7点这两个小时，顶得上晚上四个小时。</p>
+      <h2>怎么做到的</h2>
+      <p>没有用意志力硬撑，而是循序渐进：每周提前15分钟，直到稳定在5:30起床。同时戒掉了睡前的手机习惯。</p>
+      <blockquote>「不是要少睡，而是要换时间睡。」</blockquote>
+      <h2>半年后的变化</h2>
+      <p>精力更稳定了，写作习惯也建立起来了，更重要的是找回了对生活的掌控感。早起一天是偶然，坚持半年就是生活方式。</p>
+    `
+  },
+  {
+    id: 3,
+    category: '读书',
+    title: '《代码大全》读书笔记：构建之言',
+    excerpt: '时隔十年重读《代码大全》，发现很多当时看不懂的内容现在深有感触。有些书，确实需要经验才能读懂。',
+    date: '2026-02-05',
+    readTime: '6 min',
+    tag: '读书笔记',
+    content: `
+      <p>《代码大全》是软件工程领域的经典，第一次读是大学快毕业的时候。那时候觉得这本书太啰嗦，很多内容看不太懂。</p>
+      <h2>十年后再读</h2>
+      <p>这次重读的感受完全不同。"构建"这一章讲到，写代码不是机械的输入，而是一种创造性的活动，需要权衡、取舍、决策。</p>
+      <p>变量命名、函数长度、注释风格……这些都是"构建"的一部分，都值得认真对待。</p>
+      <blockquote>「把代码写对还不够，要写好。」</blockquote>
+      <h2>最受益的一点</h2>
+      <p>关于防御式编程的理解。之前觉得过度防御是多余的，现在明白了：防御性代码是对自己和未来同事的尊重。</p>
+      <p>好的代码不仅要能工作，还要易于理解、修改和扩展。这才是软件工程的意义。</p>
+    `
+  },
+  {
+    id: 4,
+    category: '技术',
+    title: '小程序开发避坑指南：那些年踩过的坑',
+    excerpt: '总结了开发微信小程序三年来遇到的各种问题与解决方案，从性能优化到用户体验，涵盖大量实战经验。',
+    date: '2026-01-18',
+    readTime: '7 min',
+    tag: '小程序',
+    content: `
+      <p>开发小程序三年，踩过的坑不计其数。把其中最有价值的经验整理出来，供大家参考。</p>
+      <h2>input 的 bindinput 事件</h2>
+      <p>在中文输入法下，bindinput 会触发多次，且中间状态的 value 是空的。解决方案是使用 bindblur 确认输入，或维护一个状态来过滤空值。</p>
+      <h2>页面栈限制</h2>
+      <p>navigateTo 最多5层，超过后 open-type="navigate" 的组件会失效。使用 redirectTo 或提前做好页面设计来规避。</p>
+      <blockquote>「小程序不是 HTML5，要有 native 开发的思维。」</blockquote>
+      <h2>性能优化</h2>
+      <p>setData 的数据量直接影响渲染性能，尽量只传变化的部分。图片使用合适的尺寸，避免大图卡顿。列表渲染使用虚拟滚动。</p>
+    `
+  },
+  {
+    id: 5,
+    category: '生活',
+    title: '一个人旅行：在陌生城市与自己相处',
+    excerpt: '独自去了大理的十天，没有刻意打卡网红景点，只是每天走走停停，写写东西。这是我与自己相处得最久的一次。',
+    date: '2026-01-02',
+    readTime: '5 min',
+    tag: '旅行',
+    content: `
+      <p>这次大理之行，是临时起意的。一个人订了机票和民宿，没有做任何攻略，就这样出发了。</p>
+      <h2>为什么要一个人</h2>
+      <p>和朋友旅行是热闹的，而独自旅行是向内的。你可以完全按照自己的节奏，想走就走，想停就停。</p>
+      <p>在大理的那十天，我每天早起去古城散步，下午在民宿写东西，傍晚去洱海边看日落。没有拍照发朋友圈，只是安静地感受。</p>
+      <blockquote>「旅行的意义，有时不是看到新的风景，而是找到新的自己。」</blockquote>
+      <h2>意外的收获</h2>
+      <p>在一家咖啡馆遇到了一个也在写东西的陌生人，聊了起来，发现很多想法不谋而合。这种纯粹的连接，是旅行中最珍贵的部分。</p>
+    `
+  }
+];
+
+// ===== 文章卡片渲染 =====
+function renderArticleCard(article) {
+  return `
+    <div class="article-card stagger-item" onclick="showArticle(${article.id})">
+      <p class="card-category">${article.category}</p>
+      <h3 class="card-title">${article.title}</h3>
+      <p class="card-excerpt">${article.excerpt}</p>
+      <div class="card-footer">
+        <div class="card-date">
+          <span>📅 ${article.date}</span>
+          <span class="card-tag">${article.tag}</span>
+        </div>
+        <span class="read-more">继续阅读 →</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderHomeArticles() {
+  const grid = document.getElementById('home-article-grid');
+  grid.innerHTML = articles.slice(1, 4).map(renderArticleCard).join('');
+  animateStagger(grid.querySelectorAll('.stagger-item'));
+}
+
+function renderAllArticles() {
+  const grid = document.getElementById('all-article-grid');
+  grid.innerHTML = articles.map(renderArticleCard).join('');
+  animateStagger(grid.querySelectorAll('.stagger-item'));
+}
+
+function animateStagger(elements) {
+  elements.forEach((el, i) => {
+    el.style.animationDelay = `${i * 0.1}s`;
+    el.style.animation = 'fadeUp 0.5s ease forwards';
+  });
+}
+
+// ===== 页面切换 =====
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+  document.getElementById('page-' + page).classList.add('active');
+  const navLink = document.querySelector(`.nav-links a[data-page="${page}"]`);
+  if (navLink) navLink.classList.add('active');
+
+  if (page === 'home') renderHomeArticles();
+  if (page === 'articles') renderAllArticles();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== 文章详情 =====
+function showArticle(id) {
+  const article = articles.find(a => a.id === id);
+  if (!article) return;
+
+  const container = document.getElementById('article-detail-content');
+  container.innerHTML = `
+    <div class="article-hero">
+      <p class="card-category">${article.category}</p>
+      <h1 class="article-detail-title">${article.title}</h1>
+      <div class="article-meta-row">
+        <span>📅 ${article.date}</span>
+        <span>⏱ ${article.readTime}</span>
+        <span class="card-tag">${article.tag}</span>
+      </div>
+    </div>
+    <div class="article-body">${article.content}</div>
+  `;
+
+  showPage('article-detail');
+}
+
+// ===== 联系表单 =====
+function handleContact(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.submit-btn');
+  btn.textContent = '发送中...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    btn.textContent = '✓ 发送成功！';
+    btn.style.background = 'var(--accent)';
+    e.target.reset();
+    setTimeout(() => {
+      btn.textContent = '发送消息';
+      btn.style.background = '';
+      btn.disabled = false;
+    }, 2500);
+  }, 1200);
+}
+
+// ===== 初始化 =====
+renderHomeArticles();
+</script>
+
+</body>
+</html>
